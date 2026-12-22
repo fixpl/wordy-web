@@ -10,5 +10,7 @@
   ],
   "file": "Wordy-0.9.1.apk",
   "sizeBytes": 115811074,
+  "sha256": "d0278c4667605ed4e3bad9839cdc184faafbd8c8a6a234fc34c92888a20e8588",
+  "certSha256": "be8851c1f02b82bf193ebd695a8f59c58c93c9d01efc0005380472f4265be6a3",
   "minSdk": 26
 }
