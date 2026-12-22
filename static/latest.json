@@ -1,15 +1,13 @@
 {
-  "versionCode": 4,
-  "versionName": "0.9.3",
+  "versionCode": 5,
+  "versionName": "0.9.4",
   "releasedAt": "2026-12-23",
   "notes": [
-    "같은 단어라도 뜻마다 알맞은 반대말이 나와요 (예: 야구의 out은 safe)",
-    "사전에서 반대말을 뜻별로 볼 수 있어요",
-    "다음 버전부터는 앱 안에서 바로 받아 업데이트할 수 있어요"
+    "휴대폰을 돌려도 화면이 세로로 고정돼요"
   ],
-  "file": "Wordy-0.9.3.apk",
-  "sizeBytes": 115893098,
-  "sha256": "9d5422643bbf295ac7a82b75a42fc50aeeef2b925417d2bb670ddc4045bd6716",
+  "file": "Wordy-0.9.4.apk",
+  "sizeBytes": 115893118,
+  "sha256": "98ebd49a37cea1767243492e375b9c49050526d830c2b1ffffc17b5c9fef79ff",
   "certSha256": "be8851c1f02b82bf193ebd695a8f59c58c93c9d01efc0005380472f4265be6a3",
   "minSdk": 26
 }
