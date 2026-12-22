@@ -33,7 +33,7 @@
 		<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
 			<div class="dialog-head">
 				<h2 id="modal-title">
-					{mode === 'install' ? '안드로이드 APK 설치 방법' : '개인정보 및 오프라인 안내'}
+					{mode === 'install' ? '안드로이드 설치 방법' : '개인정보 및 오프라인 안내'}
 				</h2>
 				<button type="button" class="close-btn" onclick={onClose} aria-label="창 닫기">
 					<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -83,7 +83,7 @@
 								d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"
 							/>
 						</svg>
-						<span>안드로이드 APK 다운로드</span>
+						<span>다운로드 받기</span>
 					</a>
 					<p class="file-meta">v{release.version} · {release.minAndroid} · {release.apkSizeLabel}</p>
 				</div>

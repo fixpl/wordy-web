@@ -20,13 +20,13 @@ export interface DemoChapter {
 export const SITE_META = {
 	title: '워디 Wordy | 단어를 먹고 자라는 영어 사전 친구',
 	description:
-		'초등·중등 오프라인 영한·한영 사전과 3D 펫 육성이 하나로. 광고와 회원가입 없이 안드로이드 APK로 바로 설치하고 시작해요.'
+		'초등·중등 오프라인 영한·한영 사전과 3D 펫 육성이 하나로. 광고와 회원가입 없이 안드로이드에서 무료로 다운로드 받아 바로 시작해요.'
 };
 
 export const HERO_COPY = {
 	headline: '영어 사전이 놀이가 되는 시간',
 	subtitle: '초등·중등 영한사전을 찾고 퀴즈를 풀면 나만의 3D 친구가 쑥쑥 자라요.',
-	primaryCta: '안드로이드 APK 다운로드',
+	primaryCta: '다운로드 받기',
 	guideCta: '설치 방법 보기'
 };
 

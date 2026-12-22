@@ -88,7 +88,7 @@
 				class="nav-download"
 				onclick={() => handleDownload('nav')}
 			>
-				APK 받기
+				다운로드 받기
 			</a>
 		</nav>
 	</div>
