@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { getInstallSteps } from '$lib/content/siteContent';
+	import { DATA_NOTICE_COPY, getInstallSteps } from '$lib/content/siteContent';
 	import type { AppReleaseConfig } from '$lib/config';
 
 	interface Props {
-		mode: 'install' | 'privacy' | null;
+		mode: 'install' | 'privacy' | 'data' | null;
 		release: AppReleaseConfig;
 		onClose: () => void;
 		onDownload: () => void;
@@ -33,7 +33,13 @@
 		<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
 			<div class="dialog-head">
 				<h2 id="modal-title">
-					{mode === 'install' ? '안드로이드 설치 방법' : '개인정보 및 오프라인 안내'}
+					{#if mode === 'install'}
+						안드로이드 설치 방법
+					{:else if mode === 'privacy'}
+						개인정보 및 오프라인 안내
+					{:else}
+						{DATA_NOTICE_COPY.title}
+					{/if}
 				</h2>
 				<button type="button" class="close-btn" onclick={onClose} aria-label="창 닫기">
 					<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -87,7 +93,7 @@
 					</a>
 					<p class="file-meta">v{release.version} · {release.minAndroid} · {release.apkSizeLabel}</p>
 				</div>
-			{:else}
+			{:else if mode === 'privacy'}
 				<div class="privacy-body">
 					<p>
 						워디는 회원가입이나 로그인 없이 바로 시작하는 초등·중등 영어 사전 학습 앱이에요.
@@ -98,6 +104,20 @@
 						<li>사전 DB와 발음 오디오 팩이 앱 안에 들어 있어 비행기 모드에서도 안전하게 쓸 수 있어요.</li>
 						<li>웹사이트 다운로드 버튼을 누르면 버전 개선을 위해 익명 다운로드 횟수만 집계될 수 있어요.</li>
 					</ul>
+				</div>
+			{:else}
+				<div class="notice-body">
+					<p>{DATA_NOTICE_COPY.intro}</p>
+					{#each DATA_NOTICE_COPY.sections as section (section.heading)}
+						<div class="notice-section">
+							<h3>{section.heading}</h3>
+							<ul>
+								{#each section.items as item (item)}
+									<li>{item}</li>
+								{/each}
+							</ul>
+						</div>
+					{/each}
 				</div>
 			{/if}
 		</div>
@@ -259,7 +279,8 @@
 		text-align: center;
 	}
 
-	.privacy-body {
+	.privacy-body,
+	.notice-body {
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
@@ -267,10 +288,25 @@
 		font-size: var(--text-body);
 	}
 
-	.privacy-body ul {
+	.privacy-body ul,
+	.notice-section ul {
 		padding-left: 1.25rem;
 		display: flex;
 		flex-direction: column;
 		gap: 0.65rem;
+	}
+
+	.notice-section {
+		padding-top: 0.9rem;
+		border-top: 1px solid var(--line);
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	.notice-section h3 {
+		font-size: var(--text-body);
+		font-weight: 700;
+		color: var(--ink);
 	}
 </style>

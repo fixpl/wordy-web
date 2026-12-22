@@ -28,7 +28,7 @@
 
 	let release = $state<AppReleaseConfig>(getReleaseConfig());
 	let scrolled = $state(false);
-	let modalMode = $state<'install' | 'privacy' | null>(null);
+	let modalMode = $state<'install' | 'privacy' | 'data' | null>(null);
 	let downloadNoticeVisible = $state(false);
 	let noticeTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -374,6 +374,7 @@
 		<div class="footer-links">
 			<button type="button" onclick={() => (modalMode = 'install')}>설치 방법</button>
 			<button type="button" onclick={() => (modalMode = 'privacy')}>개인정보 안내</button>
+			<button type="button" onclick={() => (modalMode = 'data')}>데이터·저작권 안내</button>
 			<span class="copyright">© 2026 fixpl · Wordy</span>
 		</div>
 	</div>
