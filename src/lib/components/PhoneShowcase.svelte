@@ -9,10 +9,8 @@
 	} from '$lib/content/siteContent';
 
 	let activeIndex = $state(0);
-	let isPaused = $state(false);
-	let progress = $state(0);
-	let prefersReducedMotion = $state(false);
 	let videoEl: HTMLVideoElement | undefined = $state();
+	let lastSrc = '';
 
 	let moruGreetingIdx = $state(-1);
 	let poyoGreetingIdx = $state(-1);
@@ -27,34 +25,21 @@
 		poyoGreetingIdx >= 0 ? POYO_GREETINGS[poyoGreetingIdx % POYO_GREETINGS.length] : null
 	);
 
+	function ensurePlaying(el: HTMLVideoElement) {
+		el.muted = true;
+		if (el.paused) {
+			void el.play().catch(() => {});
+		}
+	}
+
 	function selectChapter(id: DemoTabId) {
 		const idx = DEMO_CHAPTERS.findIndex((c) => c.id === id);
 		if (idx === -1) return;
 		activeIndex = idx;
-		progress = 0;
-		isPaused = false;
 	}
 
-	function handleEnded() {
-		if (isPaused) return;
+	function nextChapter() {
 		activeIndex = (activeIndex + 1) % DEMO_CHAPTERS.length;
-		progress = 0;
-	}
-
-	function handleTimeUpdate() {
-		if (!videoEl || !videoEl.duration) return;
-		progress = Math.min(100, (videoEl.currentTime / videoEl.duration) * 100);
-	}
-
-	function togglePlay() {
-		if (!videoEl) return;
-		if (videoEl.paused) {
-			isPaused = false;
-			void videoEl.play().catch(() => {});
-		} else {
-			isPaused = true;
-			videoEl.pause();
-		}
 	}
 
 	function greetMoru() {
@@ -74,21 +59,7 @@
 	}
 
 	onMount(() => {
-		const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-		prefersReducedMotion = mq.matches;
-		if (mq.matches) {
-			isPaused = true;
-		}
-		const onChange = (e: MediaQueryListEvent) => {
-			prefersReducedMotion = e.matches;
-			if (e.matches && videoEl) {
-				isPaused = true;
-				videoEl.pause();
-			}
-		};
-		mq.addEventListener('change', onChange);
 		return () => {
-			mq.removeEventListener('change', onChange);
 			clearTimeout(moruTimer);
 			clearTimeout(poyoTimer);
 		};
@@ -98,12 +69,11 @@
 		const src = current.videoSrc;
 		const el = videoEl;
 		if (!el || !src) return;
-		el.load();
-		if (!isPaused && !prefersReducedMotion) {
-			void el.play().catch(() => {
-				isPaused = true;
-			});
+		if (lastSrc && lastSrc !== src) {
+			el.load();
 		}
+		lastSrc = src;
+		ensurePlaying(el);
 	});
 </script>
 
@@ -141,11 +111,12 @@
 						bind:this={videoEl}
 						src={current.videoSrc}
 						poster={current.posterSrc}
+						autoplay
 						muted
 						playsinline
-						preload="metadata"
-						onended={handleEnded}
-						ontimeupdate={handleTimeUpdate}
+						preload="auto"
+						oncanplay={(e) => ensurePlaying(e.currentTarget)}
+						onended={nextChapter}
 						aria-label={`워디 앱 ${current.label} 실제 실행 화면`}
 					></video>
 				</div>
@@ -178,47 +149,19 @@
 	</div>
 
 	<div class="stage-controls">
-		<div class="control-row">
-			<div class="chapter-bar" role="tablist" aria-label="워디 앱 화면 미리보기 선택">
-				{#each DEMO_CHAPTERS as chapter, i (chapter.id)}
-					<button
-						type="button"
-						role="tab"
-						aria-selected={i === activeIndex}
-						class={['chapter-tab', i === activeIndex && 'active']}
-						onclick={() => selectChapter(chapter.id)}
-					>
-						<img src={chapter.icon} alt="" width="20" height="20" aria-hidden="true" />
-						<span>{chapter.label}</span>
-						<span class="chapter-meter" aria-hidden="true">
-							<span
-								class="chapter-fill"
-								style:width={i === activeIndex ? `${progress}%` : '0%'}
-							></span>
-						</span>
-					</button>
-				{/each}
-			</div>
-
-			<button
-				type="button"
-				class="playback-btn"
-				onclick={togglePlay}
-				aria-pressed={isPaused}
-				aria-label={isPaused ? '앱 미리보기 재생' : '앱 미리보기 일시정지'}
-				title={isPaused ? '재생' : '일시정지'}
-			>
-				{#if isPaused}
-					<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
-						<path fill="currentColor" d="M6 4.2 15.5 10 6 15.8V4.2Z" />
-					</svg>
-				{:else}
-					<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
-						<rect x="5" y="4" width="3.5" height="12" rx="1" fill="currentColor" />
-						<rect x="11.5" y="4" width="3.5" height="12" rx="1" fill="currentColor" />
-					</svg>
-				{/if}
-			</button>
+		<div class="chapter-bar" role="tablist" aria-label="워디 앱 화면 미리보기 선택">
+			{#each DEMO_CHAPTERS as chapter, i (chapter.id)}
+				<button
+					type="button"
+					role="tab"
+					aria-selected={i === activeIndex}
+					class={['chapter-tab', i === activeIndex && 'active']}
+					onclick={() => selectChapter(chapter.id)}
+				>
+					<img src={chapter.icon} alt="" width="20" height="20" aria-hidden="true" />
+					<span>{chapter.label}</span>
+				</button>
+			{/each}
 		</div>
 		<p class="chapter-caption">{current.summary}</p>
 	</div>
@@ -376,18 +319,11 @@
 		align-items: center;
 		gap: 0.55rem;
 		width: 100%;
-		max-width: 500px;
-	}
-
-	.control-row {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		width: 100%;
+		max-width: 440px;
 	}
 
 	.chapter-bar {
-		flex: 1;
+		width: 100%;
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 5px;
@@ -398,35 +334,6 @@
 		box-shadow: var(--shadow-soft);
 	}
 
-	.playback-btn {
-		width: 46px;
-		height: 46px;
-		border: 1px solid var(--line);
-		border-radius: 50%;
-		display: grid;
-		place-items: center;
-		flex-shrink: 0;
-		background-color: rgba(255, 255, 255, 0.94);
-		color: var(--ink);
-		box-shadow: var(--shadow-soft);
-		transition:
-			background-color 150ms var(--ease-out),
-			color 150ms var(--ease-out),
-			transform 140ms var(--ease-out);
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		.playback-btn:hover {
-			background-color: var(--aqua-soft);
-			color: var(--aqua-ink);
-			transform: scale(1.04);
-		}
-	}
-
-	.playback-btn:active {
-		transform: scale(0.95);
-	}
-
 	.chapter-tab {
 		position: relative;
 		display: inline-flex;
@@ -434,14 +341,13 @@
 		justify-content: center;
 		gap: 0.4rem;
 		min-height: 44px;
-		padding: 0 0.6rem 3px;
+		padding: 0 0.6rem;
 		border: 0;
 		border-radius: var(--radius-pill);
 		background-color: transparent;
 		color: var(--ink-muted);
 		font-weight: 700;
 		font-size: var(--text-sm);
-		overflow: hidden;
 		transition:
 			background-color 160ms var(--ease-out),
 			color 160ms var(--ease-out),
@@ -469,29 +375,6 @@
 		height: 20px;
 		object-fit: contain;
 		flex-shrink: 0;
-	}
-
-	.chapter-meter {
-		position: absolute;
-		left: 14px;
-		right: 14px;
-		bottom: 4px;
-		height: 3px;
-		border-radius: 999px;
-		background-color: transparent;
-		overflow: hidden;
-	}
-
-	.chapter-tab.active .chapter-meter {
-		background-color: rgba(7, 76, 87, 0.14);
-	}
-
-	.chapter-fill {
-		display: block;
-		height: 100%;
-		border-radius: 999px;
-		background-color: var(--aqua);
-		transition: width 160ms linear;
 	}
 
 	.chapter-caption {
