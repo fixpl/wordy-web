@@ -302,11 +302,11 @@
 					<summary>
 						<span>최신 버전 v{release.version} 소식 ({release.updatedAt})</span>
 					</summary>
-					<ul>
+					<div class="release-notes-body">
 						{#each release.releaseNotes as note (note)}
-							<li>{note}</li>
+							<p>{note}</p>
 						{/each}
-					</ul>
+					</div>
 				</details>
 			{/if}
 
@@ -979,14 +979,19 @@
 		content: '−';
 	}
 
-	.release-notes ul {
+	.release-notes-body {
 		margin-top: 0.85rem;
-		padding-left: 1.25rem;
 		display: flex;
 		flex-direction: column;
-		gap: 0.45rem;
+		gap: 0.6rem;
 		color: var(--ink-muted);
 		font-size: var(--text-body);
+		line-height: 1.65;
+		word-break: keep-all;
+	}
+
+	.release-notes-body p {
+		margin: 0;
 	}
 
 	.faq-block {
